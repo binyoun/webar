@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Make an AR work</title>
+<script src="https://cdn.jsdelivr.net/npm/aframe@1.5.0/dist/aframe-v1.5.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void:#060608; --bg:#111114; --panel:#18181D; --panel2:#202027;
+  --ink:#E8E8EC; --dim:#A8A8AC; --faint:#686866; --line:rgba(232,232,236,.14);
+  --accent:#FF2D9B; --cyan:#4FFFDF;
+  --display:'Manrope',system-ui,sans-serif; --body:'DM Sans',system-ui,sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { background:var(--bg); color:var(--ink); font-family:var(--body); line-height:1.55; }
+body { min-height:100vh; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.wrap { max-width:560px; margin:0 auto; padding:20px 16px 48px; }
+.top { display:flex; justify-content:space-between; align-items:center; font-size:.8rem; color:var(--dim); margin-bottom:18px; }
+.top a { color:var(--dim); text-decoration:none; }
+h1 { font-family:var(--display); font-weight:800; font-size:2rem; line-height:1.1; margin-bottom:8px; }
+.lede { color:var(--dim); margin-bottom:22px; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 16px; margin-bottom:14px; }
+.step { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+.step .n { width:28px; height:28px; border-radius:50%; background:var(--accent); color:#fff; font-family:var(--display); font-weight:800; display:grid; place-items:center; flex:none; }
+.step h2 { font-family:var(--display); font-weight:700; font-size:1.1rem; }
+.hint { color:var(--dim); font-size:.9rem; margin:4px 0 12px; }
+.pick { display:block; width:100%; background:var(--panel2); border:1.5px dashed var(--faint); border-radius:12px; color:var(--ink); font:500 1rem var(--body); padding:18px 14px; text-align:center; cursor:pointer; }
+.pick.done { border-style:solid; border-color:var(--cyan); }
+.pick input { display:none; }
+.preview { display:none; width:100%; max-height:260px; object-fit:contain; background:#000; border-radius:10px; margin-top:12px; }
+.tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:12px; }
+.tab { background:var(--panel2); border:1px solid var(--line); border-radius:10px; color:var(--dim); font:700 .95rem var(--body); padding:12px 6px; cursor:pointer; }
+.tab.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+.pane { display:none; } .pane.on { display:block; }
+textarea { width:100%; min-height:110px; background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:12px; font:500 1rem/1.5 var(--body); padding:12px; resize:vertical; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.chip { background:transparent; border:1px solid var(--line); color:var(--dim); border-radius:999px; font:500 .82rem var(--body); padding:7px 11px; cursor:pointer; }
+.go { width:100%; background:var(--accent); color:#fff; border:0; border-radius:14px; font:800 1.1rem var(--display); padding:18px; cursor:pointer; margin-top:6px; }
+.go:disabled { background:var(--panel2); color:var(--faint); cursor:not-allowed; }
+.ghost { background:transparent; border:1px solid var(--line); color:var(--ink); border-radius:12px; font:700 .95rem var(--body); padding:13px 14px; cursor:pointer; }
+.small { color:var(--faint); font-size:.82rem; margin-top:12px; }
+.small a { color:var(--dim); }
+.err { color:#ff8a8a; font-size:.92rem; margin-top:10px; display:none; }
+#build { display:none; text-align:center; padding-top:18vh; }
+#build h2 { font-family:var(--display); font-size:1.4rem; margin-bottom:10px; }
+.bar { height:8px; background:var(--panel2); border-radius:8px; overflow:hidden; margin:18px auto; max-width:320px; }
+.bar i { display:block; height:100%; width:0; background:var(--cyan); transition:width .2s; }
+#ready { display:none; }
+.ready-box { text-align:center; padding:10px 0 4px; }
+.ready-box .big { font-family:var(--display); font-weight:800; font-size:1.5rem; margin-bottom:6px; }
+.row { display:grid; gap:10px; margin-top:12px; }
+#ar { display:none; position:fixed; inset:0; z-index:50; background:#000; }
+#ar a-scene { position:absolute; inset:0; width:100%; height:100%; }
+.hud { position:fixed; left:0; right:0; z-index:60; padding:12px 14px; display:flex; gap:10px; align-items:center; justify-content:space-between; }
+.hud.top-hud { top:env(safe-area-inset-top); background:linear-gradient(#000a,#0000); }
+.hud.bot-hud { bottom:env(safe-area-inset-bottom); background:linear-gradient(#0000,#000b); flex-direction:column; align-items:stretch; padding-bottom:18px; }
+.pill { background:#000a; border:1px solid var(--line); border-radius:999px; color:#fff; font:700 .9rem var(--body); padding:10px 16px; }
+#msg { text-align:center; font-size:1rem; font-weight:500; color:#fff; text-shadow:0 1px 6px #000; }
+#msg.found { color:var(--cyan); }
+.slide { display:flex; align-items:center; gap:10px; color:#fff; font-size:.85rem; }
+.slide input { flex:1; accent-color:var(--accent); }
+#trouble { display:none; text-align:center; }
+#bigphoto { display:none; position:fixed; inset:0; z-index:90; background:#000; align-items:center; justify-content:center; }
+#bigphoto img { max-width:100%; max-height:100%; }
+#bigphoto span { position:absolute; bottom:18px; left:0; right:0; text-align:center; color:#888; font-size:.85rem; }
+</style>
+</head>
+<body>
+
+<div class="wrap" id="setup">
+  <div class="top"><a href="./">&larr; Elemental WebAR</a><span>Works on your phone</span></div>
+  <h1>Make your photograph wake up</h1>
+  <p class="lede">Three steps. Nothing is uploaded, so your photo and your layer stay on your phone.</p>
+
+  <div class="card">
+    <div class="step"><span class="n">1</span><h2>Choose your photograph</h2></div>
+    <p class="hint">Pick the photo that will be the marker. A busy, detailed photo works best. Flat sky or plain walls do not.</p>
+    <label class="pick" id="pickT">Tap to choose a photo<input type="file" id="fT" accept="image/*"></label>
+    <img class="preview" id="prevT" alt="Your photograph">
+  </div>
+
+  <div class="card">
+    <div class="step"><span class="n">2</span><h2>Add your "what if" layer</h2></div>
+    <p class="hint">This is what appears on top of your photograph. Start with words, it is the quickest.</p>
+    <div class="tabs">
+      <button class="tab on" data-t="text">Words</button>
+      <button class="tab" data-t="image">Image</button>
+      <button class="tab" data-t="video">Video</button>
+    </div>
+    <div class="pane on" id="pane-text">
+      <textarea id="txt" placeholder="In a world where the canal runs clean, this morning never ends."></textarea>
+      <div class="chips" id="chips">
+        <button class="chip">In a world where ____, this photograph ____.</button>
+        <button class="chip">Fifty years from now, this place is ____.</button>
+        <button class="chip">Who is missing from this frame? ____</button>
+      </div>
+    </div>
+    <div class="pane" id="pane-image">
+      <label class="pick" id="pickI">Tap to choose a second image<input type="file" id="fI" accept="image/*"></label>
+      <img class="preview" id="prevI" alt="Your layer">
+      <p class="small">A second version of your photo works well: another time of day, another colour, something added or removed.</p>
+    </div>
+    <div class="pane" id="pane-video">
+      <label class="pick" id="pickV">Tap to choose a short video<input type="file" id="fV" accept="video/*"></label>
+      <p class="small">Under 15 seconds works best. It plays without sound when your photo is found.</p>
+    </div>
+  </div>
+
+  <button class="go" id="make" disabled>Make it</button>
+  <p class="err" id="err"></p>
+  <p class="small">Tip: you need something to point the phone at, such as your photo on a laptop screen, a printed copy, or a partner's phone.</p>
+</div>
+
+<div class="wrap" id="build">
+  <h2>Making your AR work</h2>
+  <p class="hint" id="buildNote">Teaching your phone to recognise your photograph. This takes up to a minute.</p>
+  <div class="bar"><i id="barI"></i></div>
+</div>
+
+<div class="wrap" id="ready">
+  <div class="top"><a href="#" id="backSetup">&larr; Change something</a><span>Ready</span></div>
+  <div class="card ready-box">
+    <div class="big">Your work is ready</div>
+    <p class="hint">Tap Start, allow the camera, then point it at your photograph. Step back until the whole photo fits on your screen, then hold still for a second.</p>
+    <div class="row">
+      <button class="go" id="start">Start AR</button>
+      <button class="ghost" id="showPhoto">Show my photo full screen (a partner can scan it)</button>
+      <button class="ghost" id="saveMind">Save the tracking file (for the gallery)</button>
+    </div>
+  </div>
+</div>
+
+<div id="ar"></div>
+<div class="hud top-hud" id="hudTop" style="display:none">
+  <button class="pill" id="back">&larr; Back</button>
+  <span class="pill" id="state">Looking for your photo</span>
+</div>
+<div class="hud bot-hud" id="hudBot" style="display:none">
+  <p id="msg">Point the camera at your photograph.</p>
+  <div class="slide" id="slideRow"><span>See-through</span><input type="range" id="op" min="10" max="100" value="100"></div>
+  <div id="trouble"><button class="pill" id="tryOther">Not working? Try a more detailed photo</button></div>
+</div>
+<div id="bigphoto"><img id="bigImg" alt=""><span>Tap to close</span></div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var S = { target: null, targetUrl: null, tRatio: 1, layer: "text", ovBlob: null, ovUrl: null, ovRatio: 1,
+            mindBlob: null, mindUrl: null, built: false };
+  var MAX_T = 1000, MAX_O = 1600;
+
+  /* ---------- helpers ---------- */
+  function showErr(m) { var e = $("err"); e.textContent = m; e.style.display = m ? "block" : "none"; }
+  function loadImg(url) { return new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { rej(new Error("That image could not be opened.")); }; i.src = url; }); }
+  function toBlob(canvas, type, q) { return new Promise(function (res) { canvas.toBlob(res, type, q); }); }
+  function fileToImage(file) {
+    return new Promise(function (res, rej) {
+      var u = URL.createObjectURL(file);
+      loadImg(u).then(function (img) { res({ img: img, url: u }); }, rej);
+    });
+  }
+  async function downscale(file, max) {
+    var o = await fileToImage(file);
+    var w = o.img.naturalWidth, h = o.img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+    var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext("2d").drawImage(o.img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(o.url);
+    var blob = await toBlob(c, "image/jpeg", 0.9);
+    return { blob: blob, w: c.width, h: c.height };
+  }
+  function refresh() {
+    var ok = !!S.target && (S.layer === "text" ? $("txt").value.trim().length > 0 : S.layer === "image" ? !!S.imgFile : !!S.vidFile);
+    $("make").disabled = !ok;
+  }
+  function invalidate() { S.built = false; }
+
+  /* ---------- step 1 ---------- */
+  $("fT").addEventListener("change", async function (e) {
+    var f = e.target.files[0]; if (!f) return; showErr(""); invalidate();
+    try {
+      var d = await downscale(f, MAX_T);
+      S.target = d.blob; S.tRatio = d.h / d.w;
+      if (S.targetUrl) URL.revokeObjectURL(S.targetUrl);
+      S.targetUrl = URL.createObjectURL(d.blob);
+      $("prevT").src = S.targetUrl; $("prevT").style.display = "block";
+      $("pickT").classList.add("done"); $("pickT").firstChild.nodeValue = "Photo chosen. Tap to change.";
+    } catch (er) { showErr(er.message); }
+    refresh();
+  });
+
+  /* ---------- step 2 ---------- */
+  document.querySelectorAll(".tab").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".tab").forEach(function (x) { x.classList.toggle("on", x === b); });
+      S.layer = b.dataset.t; invalidate();
+      ["text", "image", "video"].forEach(function (k) { $("pane-" + k).classList.toggle("on", k === S.layer); });
+      refresh();
+    });
+  });
+  $("txt").addEventListener("input", function () { invalidate(); refresh(); });
+  document.querySelectorAll(".chip").forEach(function (c) {
+    c.addEventListener("click", function () { $("txt").value = c.textContent; $("txt").focus(); invalidate(); refresh(); });
+  });
+  $("fI").addEventListener("change", async function (e) {
+    var f = e.target.files[0]; if (!f) return; showErr(""); invalidate();
+    try {
+      var d = await downscale(f, MAX_O);
+      S.imgFile = d.blob; S.imgRatio = d.h / d.w;
+      if (S.ovPrev) URL.revokeObjectURL(S.ovPrev);
+      S.ovPrev = URL.createObjectURL(d.blob);
+      $("prevI").src = S.ovPrev; $("prevI").style.display = "block";
+      $("pickI").classList.add("done"); $("pickI").firstChild.nodeValue = "Image chosen. Tap to change.";
+    } catch (er) { showErr(er.message); }
+    refresh();
+  });
+  $("fV").addEventListener("change", function (e) {
+    var f = e.target.files[0]; if (!f) return; showErr(""); invalidate();
+    var u = URL.createObjectURL(f), v = document.createElement("video");
+    v.preload = "metadata"; v.muted = true; v.playsInline = true;
+    v.onloadedmetadata = function () {
+      S.vidFile = f; S.vidRatio = v.videoHeight / v.videoWidth; S.ovVideoUrl = u;
+      $("pickV").classList.add("done"); $("pickV").firstChild.nodeValue = "Video chosen (" + Math.round(v.duration) + " s). Tap to change.";
+      refresh();
+    };
+    v.onerror = function () { showErr("That video could not be opened. Try a short clip saved from your camera roll."); };
+    v.src = u;
+  });
+
+  /* text layer: draw the words on a picture the same shape as the photo */
+  async function textLayer(text, ratio) {
+    var W = 1024, H = Math.round(W * ratio), c = document.createElement("canvas");
+    c.width = W; c.height = H; var x = c.getContext("2d");
+    x.fillStyle = "rgba(0,0,0,0.55)"; x.fillRect(0, 0, W, H);
+    var size = 80, lines, pad = 80, maxW = W - pad * 2;
+    function wrap(s) {
+      x.font = "700 " + s + "px Manrope, Arial, sans-serif";
+      var words = text.replace(/\s+/g, " ").trim().split(" "), out = [], cur = "";
+      words.forEach(function (w) { var t = cur ? cur + " " + w : w; if (x.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; });
+      if (cur) out.push(cur); return out;
+    }
+    for (; size > 24; size -= 4) { lines = wrap(size); if (lines.length * size * 1.3 <= H - pad * 2) break; }
+    lines = wrap(size);
+    x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle";
+    var total = lines.length * size * 1.3, y0 = (H - total) / 2 + size * 0.65;
+    lines.forEach(function (l, i) { x.fillText(l, W / 2, y0 + i * size * 1.3); });
+    return await toBlob(c, "image/png");
+  }
+
+  /* ---------- step 3: compile ---------- */
+  $("make").addEventListener("click", async function () {
+    showErr("");
+    $("setup").style.display = "none"; $("build").style.display = "block"; $("barI").style.width = "0";
+    try {
+      if (!S.built) {
+        var timg = await loadImg(S.targetUrl);
+        var comp = new MINDAR.IMAGE.Compiler();
+        await comp.compileImageTargets([timg], function (p) { $("barI").style.width = Math.min(100, Math.round(p)) + "%"; });
+        var buf = await comp.exportData();
+        S.mindBlob = new Blob([buf]);
+        if (S.mindUrl) URL.revokeObjectURL(S.mindUrl);
+        S.mindUrl = URL.createObjectURL(S.mindBlob);
+        if (S.layer === "text") {
+          S.ovBlob = await textLayer($("txt").value, S.tRatio); S.ovRatio = S.tRatio; S.ovKind = "image";
+        } else if (S.layer === "image") { S.ovBlob = S.imgFile; S.ovRatio = S.imgRatio; S.ovKind = "image"; }
+        else { S.ovBlob = S.vidFile; S.ovRatio = S.vidRatio; S.ovKind = "video"; }
+        if (S.ovUrl && S.ovKind === "image") URL.revokeObjectURL(S.ovUrl);
+        S.ovUrl = S.ovKind === "video" ? S.ovVideoUrl : URL.createObjectURL(S.ovBlob);
+        S.built = true;
+      }
+      $("build").style.display = "none"; $("ready").style.display = "block"; window.scrollTo(0, 0);
+    } catch (er) {
+      console.error(er);
+      $("build").style.display = "none"; $("setup").style.display = "block";
+      showErr("Something went wrong while making your work. Try a different photo, then tap Make it again.");
+    }
+  });
+  $("backSetup").addEventListener("click", function (e) { e.preventDefault(); $("ready").style.display = "none"; $("setup").style.display = "block"; });
+
+  $("showPhoto").addEventListener("click", function () { $("bigImg").src = S.targetUrl; $("bigphoto").style.display = "flex"; });
+  $("bigphoto").addEventListener("click", function () { $("bigphoto").style.display = "none"; });
+  $("saveMind").addEventListener("click", function () {
+    var a = document.createElement("a"); a.href = S.mindUrl; a.download = "my-photo.mind"; document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  /* ---------- AR ---------- */
+  var troubleTimer = null, found = false;
+  function setMsg(t, cls) { $("msg").textContent = t; $("msg").className = cls || ""; }
+  function startAR() {
+    var isVideo = S.ovKind === "video";
+    $("ready").style.display = "none"; $("ar").style.display = "block";
+    $("hudTop").style.display = "flex"; $("hudBot").style.display = "flex"; $("trouble").style.display = "none";
+    $("slideRow").style.display = isVideo ? "none" : "flex"; $("op").value = 100; found = false;
+    $("state").textContent = "Looking for your photo"; setMsg("Point the camera at your photograph.");
+    var assets = isVideo
+      ? '<video id="ov" src="' + S.ovUrl + '" muted playsinline webkit-playsinline loop preload="auto" crossorigin="anonymous"></video>'
+      : '<img id="ov" crossorigin="anonymous" src="' + S.ovUrl + '">';
+    $("ar").innerHTML =
+      '<a-scene id="scene" mindar-image="imageTargetSrc: ' + S.mindUrl + '; uiLoading: no; uiScanning: no; uiError: no; filterMinCF: 0.0001; filterBeta: 0.001;" ' +
+      'color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">' +
+      '<a-assets>' + assets + '</a-assets>' +
+      '<a-camera position="0 0 0" look-controls="enabled: false"></a-camera>' +
+      '<a-entity id="tgt" mindar-image-target="targetIndex: 0">' +
+      '<a-plane id="plane" src="#ov" position="0 0 0.01" width="1" height="' + S.ovRatio + '" material="transparent: true; opacity: 1; shader: flat"></a-plane>' +
+      '</a-entity></a-scene>';
+    var scene = $("scene"), tgt = $("tgt");
+    var vid = isVideo ? $("ov") : null;
+    tgt.addEventListener("targetFound", function () {
+      found = true; clearTimeout(troubleTimer); $("trouble").style.display = "none";
+      $("state").textContent = "Found it"; setMsg("Your work is alive. Move the phone slowly.", "found");
+      if (vid) { var p = vid.play(); if (p && p.catch) p.catch(function () {}); }
+    });
+    tgt.addEventListener("targetLost", function () {
+      $("state").textContent = "Lost it"; setMsg("Show the whole photograph again.");
+      if (vid) vid.pause();
+    });
+    scene.addEventListener("arError", function () {
+      setMsg("The camera did not start. Check that the camera is allowed for this page, then tap Back and Start again.");
+    });
+    clearTimeout(troubleTimer);
+    troubleTimer = setTimeout(function () { if (!found) $("trouble").style.display = "block"; }, 12000);
+  }
+  function stopAR() {
+    clearTimeout(troubleTimer);
+    try { var sc = $("scene"); if (sc && sc.systems && sc.systems["mindar-image-system"]) sc.systems["mindar-image-system"].stop(); } catch (e) {}
+    $("ar").innerHTML = ""; $("ar").style.display = "none";
+    document.querySelectorAll("body > video, .mindar-video").forEach(function (v) { try { if (v.srcObject) v.srcObject.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} v.remove(); });
+    $("hudTop").style.display = "none"; $("hudBot").style.display = "none";
+  }
+  $("start").addEventListener("click", startAR);
+  $("back").addEventListener("click", function () { stopAR(); $("ready").style.display = "block"; });
+  $("tryOther").addEventListener("click", function () { stopAR(); $("setup").style.display = "block"; showErr("Pick a photo with more detail, such as texture, edges and strong contrast, then tap Make it."); });
+  $("op").addEventListener("input", function () {
+    var pl = $("plane"); if (pl) pl.setAttribute("material", "opacity", $("op").value / 100);
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
