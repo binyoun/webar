@@ -228,7 +228,7 @@
     <div class="wrap">
       <div class="block-head">
         <div><span class="label">The works</span><h2>Open one in AR.</h2></div>
-        <p>On a phone, tap "open in ar". At a show, print the QR label and put it beside the photograph.</p>
+        <p><b>Start with the demo.</b> Show this page on a laptop. On your phone, tap "qr label" on the demo and scan it, allow the camera, then point the phone at the photograph on the laptop screen. Cards marked "example" are placeholders with no files yet.</p>
       </div>
       <main id="gallery"></main>
     </div>
@@ -300,21 +300,24 @@
           <div class="scan"><span class="c"></span><span class="sweep"></span>
             ${w.targetImage
               ? `<img src="${w.targetImage}" alt="Target photograph for ${w.title}" loading="lazy"
-                   onerror="const p=this.parentElement;this.remove();p.insertAdjacentHTML('beforeend','<span class=placeholder>target image pending</span>')" />`
-              : `<span class="placeholder">target image pending</span>`}
+                   onerror="const p=this.parentElement;this.remove();p.insertAdjacentHTML('beforeend','<span class=placeholder>example, files not added yet</span>')" />`
+              : `<span class="placeholder">example, files not added yet</span>`}
           </div>
           <div class="body">
             <h2>${w.title}</h2>
             <div class="meta">${w.artist} · ${w.year}</div>
             <div class="badges">${badges(w)}</div>
             <div class="actions">
-              <a class="open" href="ar.html?work=${encodeURIComponent(w.slug)}">open in ar</a>
-              <button class="qr" type="button">qr label</button>
+              ${w.example
+                ? `<span class="badge">example only, no files yet</span>`
+                : `<a class="open" href="ar.html?work=${encodeURIComponent(w.slug)}">open in ar</a>
+              <button class="qr" type="button">qr label</button>`}
             </div>
           </div>
           <div class="qrbox"></div>`;
         const qrbox = card.querySelector(".qrbox");
-        card.querySelector("button.qr").addEventListener("click", () => {
+        const qrBtn = card.querySelector("button.qr");
+        if (qrBtn) qrBtn.addEventListener("click", () => {
           if (!qrbox.dataset.done) {
             new QRCode(qrbox, { text: arUrl, width: 140, height: 140 });
             qrbox.dataset.done = "1";

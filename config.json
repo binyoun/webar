@@ -7,14 +7,35 @@
   },
   "works": [
     {
+      "slug": "demo-root",
+      "title": "Demo: The Room That Grows",
+      "artist": "Bin Youn",
+      "year": 2026,
+      "target": "assets/targets/demo-root.mind",
+      "targetImage": "assets/targets/demo-root.jpg",
+      "overlay": {
+        "type": "image",
+        "src": "assets/overlays/demo-root-alt.png",
+        "width": 1,
+        "height": 0.6967
+      },
+      "caption": "Try it now: open this work on your phone, then point the camera at the photograph on this screen. Words appear on top of it."
+    },
+    {
       "slug": "example-fallen-flower",
       "title": "Fallen Flower, Resurrected",
       "artist": "Example Student",
       "year": 2026,
       "target": "assets/targets/example-fallen-flower.mind",
       "targetImage": "assets/targets/example-fallen-flower.jpg",
-      "overlay": { "type": "video", "src": "assets/overlays/example-fallen-flower.mp4", "width": 1, "height": 1.4142 },
-      "caption": "Point your camera at the printed photograph. The still image is the door; the moving image is the room."
+      "overlay": {
+        "type": "video",
+        "src": "assets/overlays/example-fallen-flower.mp4",
+        "width": 1,
+        "height": 1.4142
+      },
+      "caption": "Point your camera at the printed photograph. The still image is the door; the moving image is the room.",
+      "example": true
     },
     {
       "slug": "example-image-overlay",
@@ -23,8 +44,14 @@
       "year": 2026,
       "target": "assets/targets/example-image-overlay.mind",
       "targetImage": "assets/targets/example-image-overlay.jpg",
-      "overlay": { "type": "image", "src": "assets/overlays/example-image-overlay-alt.jpg", "width": 1, "height": 0.6667 },
-      "caption": "A second photograph rests on top of the first."
+      "overlay": {
+        "type": "image",
+        "src": "assets/overlays/example-image-overlay-alt.jpg",
+        "width": 1,
+        "height": 0.6667
+      },
+      "caption": "A second photograph rests on top of the first.",
+      "example": true
     },
     {
       "slug": "example-model",
@@ -33,8 +60,14 @@
       "year": 2026,
       "target": "assets/targets/example-model.mind",
       "targetImage": "assets/targets/example-model.jpg",
-      "overlay": { "type": "model", "src": "assets/overlays/gelora.glb", "scale": "0.4 0.4 0.4", "position": "0 0 0.1" },
-      "caption": "A 3D creature grows out of the photographic surface."
+      "overlay": {
+        "type": "model",
+        "src": "assets/overlays/gelora.glb",
+        "scale": "0.4 0.4 0.4",
+        "position": "0 0 0.1"
+      },
+      "caption": "A 3D creature grows out of the photographic surface.",
+      "example": true
     },
     {
       "slug": "example-lenses",
@@ -48,13 +81,26 @@
         "width": 1,
         "height": 0.6667,
         "lenses": [
-          { "label": "memory engine", "src": "assets/overlays/lens-memory.jpg", "text": "What the water remembers." },
-          { "label": "erasure engine", "src": "assets/overlays/lens-erasure.jpg", "text": "What the city removed." },
-          { "label": "future engine", "src": "assets/overlays/lens-future.jpg", "text": "What might return." }
+          {
+            "label": "memory engine",
+            "src": "assets/overlays/lens-memory.jpg",
+            "text": "What the water remembers."
+          },
+          {
+            "label": "erasure engine",
+            "src": "assets/overlays/lens-erasure.jpg",
+            "text": "What the city removed."
+          },
+          {
+            "label": "future engine",
+            "src": "assets/overlays/lens-future.jpg",
+            "text": "What might return."
+          }
         ]
       },
       "caption": "Tap anywhere to switch the interpretive lens.",
-      "_lineage": "SELECT PERCEPTION ENGINE"
+      "_lineage": "SELECT PERCEPTION ENGINE",
+      "example": true
     },
     {
       "slug": "example-sonified",
@@ -63,10 +109,19 @@
       "year": 2026,
       "target": "assets/targets/example-sonified.mind",
       "targetImage": "assets/targets/example-sonified.jpg",
-      "overlay": { "type": "image", "src": "assets/overlays/example-sonified-alt.jpg", "width": 1, "height": 1.4142 },
-      "audio": { "type": "sonify", "source": "the water under nguyen van cu bridge kept my grandmother's voice" },
+      "overlay": {
+        "type": "image",
+        "src": "assets/overlays/example-sonified-alt.jpg",
+        "width": 1,
+        "height": 1.4142
+      },
+      "audio": {
+        "type": "sonify",
+        "source": "the water under nguyen van cu bridge kept my grandmother's voice"
+      },
       "caption": "The caption text is the score. The same words always sound the same.",
-      "_lineage": "Vanishing Waters / Perforated Atlas"
+      "_lineage": "Vanishing Waters / Perforated Atlas",
+      "example": true
     },
     {
       "slug": "example-gps",
@@ -75,10 +130,21 @@
       "year": 2026,
       "target": "assets/targets/example-gps.mind",
       "targetImage": "assets/targets/example-gps.jpg",
-      "trigger": { "type": "gps", "lat": 10.7769, "lng": 106.7009, "radius": 60 },
-      "overlay": { "type": "video", "src": "assets/overlays/example-gps.mp4", "width": 1, "height": 0.6667 },
+      "trigger": {
+        "type": "gps",
+        "lat": 10.7769,
+        "lng": 106.7009,
+        "radius": 60
+      },
+      "overlay": {
+        "type": "video",
+        "src": "assets/overlays/example-gps.mp4",
+        "width": 1,
+        "height": 0.6667
+      },
       "caption": "This work only opens near the site where the photograph was made.",
-      "_lineage": "Gelora Mycelium Network"
+      "_lineage": "Gelora Mycelium Network",
+      "example": true
     },
     {
       "slug": "example-compass",
@@ -87,10 +153,20 @@
       "year": 2026,
       "target": "assets/targets/example-compass.mind",
       "targetImage": "assets/targets/example-compass.jpg",
-      "trigger": { "type": "compass", "heading": 90, "tolerance": 15 },
-      "overlay": { "type": "image", "src": "assets/overlays/example-compass-alt.jpg", "width": 1, "height": 1 },
+      "trigger": {
+        "type": "compass",
+        "heading": 90,
+        "tolerance": 15
+      },
+      "overlay": {
+        "type": "image",
+        "src": "assets/overlays/example-compass-alt.jpg",
+        "width": 1,
+        "height": 1
+      },
       "caption": "Turn your body east before the work will open.",
-      "_lineage": "geloracompass"
+      "_lineage": "geloracompass",
+      "example": true
     }
   ],
   "_schema_notes": {
@@ -99,6 +175,7 @@
     "overlay.lenses": "array of {label, src, text?}; visitor taps to cycle interpretive layers",
     "trigger": "optional gate before AR starts. gps: {lat,lng,radius m}. compass: {heading deg, tolerance deg}. every gate has a 'studio mode' bypass for classroom testing",
     "audio.sonify": "deterministic text-to-melody on target found. source: 'caption' or any string. requires one tap to arm (mobile audio rule)",
-    "nfc": "no config needed: write ar.html?work=<slug> URL to an NTAG215 with experiments/01-nfc-writer.html"
+    "nfc": "no config needed: write ar.html?work=<slug> URL to an NTAG215 with experiments/01-nfc-writer.html",
+    "example": "true marks a placeholder entry whose files have not been added yet; the gallery shows it as 'example' and disables open in ar"
   }
 }
